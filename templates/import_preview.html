@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<span class="pill">FILE IMPORT</span><h1>معاينة الملف</h1><p class="sub">تمت قراءة {{ total }} صف. راجع الأعمدة قبل الحفظ.</p>
+<form method="post" action="/admin/import/commit">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="token" value="{{ token }}">
+<label>عمود الاسم</label><select name="name_col" required>{% for h in headers %}<option value="{{ loop.index0 }}" {% if detected.get('name')==loop.index0 %}selected{% endif %}>{{ h or ('عمود '~loop.index) }}</option>{% endfor %}</select>
+<label>عمود الهاتف</label><select name="phone_col" required>{% for h in headers %}<option value="{{ loop.index0 }}" {% if detected.get('phone')==loop.index0 %}selected{% endif %}>{{ h or ('عمود '~loop.index) }}</option>{% endfor %}</select>
+<label>عمود التفاصيل</label><select name="details_col"><option value="">ضم باقي الأعمدة تلقائيًا</option>{% for h in headers %}<option value="{{ loop.index0 }}" {% if detected.get('details')==loop.index0 %}selected{% endif %}>{{ h or ('عمود '~loop.index) }}</option>{% endfor %}</select>
+<div style="overflow-x:auto"><table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for row in preview %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<label class="check"><input type="checkbox" name="consent" value="yes" required><span>أؤكد أن لدي تصريحًا وموافقة مناسبة لاستخدام هذه البيانات.</span></label>
+<button class="full" type="submit">تأكيد الاستيراد</button></form>
+<a class="btn secondary" href="/admin">رجوع للوحة الأدمن</a>{% endblock %}

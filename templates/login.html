@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<span class="pill">{{ "بوابة المطور الخاصة" if panel == "developer" else "لوحة تحكم المالك" if panel == "admin" else "بوابة الوصول الآمن" }}</span>
+<h1>{{ "دخول المطور" if panel == "developer" else "دخول الأدمن" if panel == "admin" else "تسجيل دخول المستخدم" }}</h1>
+<p class="sub">أدخل اسم المستخدم وكلمة المرور للمتابعة. لا يوجد إنشاء حسابات.</p>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>اسم المستخدم</label><input name="username" autocomplete="username" required>
+<label>كلمة المرور</label><input type="password" name="password" autocomplete="current-password" required>
+<button class="full" type="submit">دخول إلى النظام</button>
+</form>
+{% if panel == "user" %}<p style="text-align:center;margin-top:18px"><a class="muted" href="/admin/login">دخول الأدمن</a></p>{% elif panel == "admin" %}<p style="text-align:center;margin-top:18px"><a class="muted" href="/login">واجهة المستخدم</a></p>{% endif %}
+{% endblock %}

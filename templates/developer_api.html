@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% block content %}
+<span class="pill">DEVELOPER CONSOLE</span>
+<h1>مركز المطور وواجهة API</h1>
+<p class="sub">هذه الصفحة خاصة بحساب المطور فقط. أنشئ مفتاحًا مستقلًا لكل بوت أو تطبيق، وألغِ أي مفتاح لم تعد تستخدمه.</p>
+{% if new_key %}<div class="record"><strong>مفتاح API الجديد — يظهر مرة واحدة فقط</strong><p style="overflow-wrap:anywhere;direction:ltr;text-align:left">{{ new_key }}</p><p class="muted">انسخه واحفظه في متغير بيئة BOT_API_KEY داخل البوت. لا تضعه في كود منشور أو مستودع عام.</p></div>{% endif %}
+<div class="record"><h2>إنشاء مفتاح جديد</h2><form method="post" action="{{ url_for('api_key_create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>اسم التكامل</label><input name="label" maxlength="80" placeholder="مثال: Telegram Search Bot" required><button class="full">إنشاء API Key</button></form></div>
+<h2>المفاتيح الحالية</h2>
+{% for k in keys %}<div class="record"><div class="top"><strong>{{ k.label }}</strong><span class="pill">{{ 'ملغي' if k.revoked else 'نشط' }}</span></div><p class="muted">{{ k.key_prefix }}… · الإنشاء: {{ k.created_at }} · آخر استخدام: {{ k.last_used_at or 'لم يُستخدم بعد' }}</p>{% if not k.revoked %}<form method="post" action="{{ url_for('api_key_revoke',key_id=k.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">إلغاء المفتاح</button></form>{% endif %}</div>{% else %}<p class="muted">لم يتم إنشاء مفاتيح بعد.</p>{% endfor %}
+<h2>طريقة الربط مع البوت</h2><p class="muted">نقطة البحث: <code>/api/v1/search?q=كلمة_البحث&amp;limit=10</code></p>
+<div class="record"><strong>مثال Python للبوت</strong><pre style="white-space:pre-wrap;direction:ltr;text-align:left;overflow:auto"><code>import os
+import requests
+
+API_URL = "https://YOUR-DOMAIN.vercel.app/api/v1/search"
+API_KEY = os.environ["BOT_API_KEY"]
+
+def search_algeneral(query):
+    response = requests.get(
+        API_URL,
+        params={"q": query, "limit": 10},
+        headers={"Authorization": f"Bearer {API_KEY}"},
+        timeout=20,
+    )
+    response.raise_for_status()
+    return response.json()["results"]</code></pre></div>
+<p class="muted">كل طلب بحث يتطلب مفتاحًا صالحًا. البحث يعرض السجلات التي تم اعتماد مشاركتها فقط، ويقبل حدًا أقصى 50 نتيجة. لا توجد واجهة لتنزيل قاعدة البيانات بالكامل.</p>
+<h2>اختبار سريع</h2><div class="record"><pre style="white-space:pre-wrap;direction:ltr;text-align:left;overflow:auto"><code>curl -G "https://YOUR-DOMAIN.vercel.app/api/v1/search" \\
+  --data-urlencode "q=test" \\
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre></div>
+{% endblock %}

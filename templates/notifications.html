@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<span class="pill">NOTIFICATIONS</span><h1>الإشعارات</h1>{% for n in rows %}<div class="record"><div class="top"><b>{{ n.title }}</b><span class="muted">{{ n.created_at }}</span></div><p>{{ n.message }}</p></div>{% else %}<p class="muted">لا توجد إشعارات حتى الآن.</p>{% endfor %}{% endblock %}
